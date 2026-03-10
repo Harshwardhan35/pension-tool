@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register - Pension Tool</title>
+
+  <!-- Animate.css -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet"/>
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298); /* deep-blue gradient */
+      overflow-x: hidden;
+    }
+
+    /* Particles layer behind everything */
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Foreground wrapper */
+    .container-wrapper {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .welcome-banner {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #e6f0ff;
+      text-align: center;
+      text-shadow:
+        0 0 6px rgba(0, 81, 255, 0.6),
+        0 0 12px rgba(0, 81, 255, 0.4),
+        0 0 20px rgba(0, 81, 255, 0.3);
+      animation: fadeInDown 1s ease;
+      margin-bottom: 30px;
+    }
+
+    .container {
+      background-color: #ffffffee;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      max-width: 900px;
+      width: 100%;
+      color: #212529;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 30px;
+      row-gap: 20px;
+    }
+
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { font-weight: 600; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px;
+    }
+
+    .input-group { display: flex; width: 100%; }
+    .input-group input {
+      flex: 1; padding: 10px; font-size: 14px; border: 1px solid #ccc; border-right: none; border-radius: 6px 0 0 6px;
+    }
+    .input-group-text {
+      background-color: #eee; border: 1px solid #ccc; border-left: none; border-radius: 0 6px 6px 0; padding: 10px 12px; display: flex; align-items: center; cursor: pointer;
+    }
+
+    .full-width { grid-column: span 2; }
+
+    button {
+      padding: 14px; background-color: #0051ff; color: white; font-size: 16px; border: none; border-radius: 6px; cursor: pointer; transition: background-color 0.2s ease;
+    }
+    button:hover { background-color: #003bb5; }
+
+    .footer { text-align: center; margin-top: 20px; grid-column: span 2; }
+
+    @media (max-width: 768px) {
+      form { grid-template-columns: 1fr; }
+      .full-width { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particles background -->
+  <div id="particles-js"></div>
+
+  <div class="container-wrapper">
+    <div class="welcome-banner animate__animated animate__fadeInDown">
+      Pension Management Tool Registration Form
+    </div>
+
+    <div class="container animate__animated animate__fadeInUp">
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" required />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="confirmEmail">Confirm Email</label>
+          <input type="email" id="confirmEmail" required />
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Work Start Date</label>
+          <input type="date" id="startDate" required />
+        </div>
+
+        <div class="form-group">
+          <label for="retirementDate">Retirement Date</label>
+          <input type="date" id="retirementDate" required />
+        </div>
+
+        <div class="form-group">
+          <label for="pensionType">Pension Scheme Type</label>
+          <select id="pensionType" required>
+            <option value="">Select Pension Type</option>
+            <option>Workplace Pension</option>
+            <option>Personal Pension</option>
+          </select>
+        </div>
+
+        <!-- Personal Pension Rate -->
+        <div class="form-group full-width" id="pensionRateGroup" style="display: none;">
+          <label for="personalPensionRate">Set Your Personal Pension Contribution (%)</label>
+          <input type="number" id="personalPensionRate" min="1" max="100" placeholder="e.g., 10" />
+          <small class="text-muted">This will be used for personal pension deductions each month.</small>
+        </div>
+
+        <!-- Workplace Employer -->
+        <div class="form-group full-width" id="employerGroup" style="display:none;">
+          <label for="employerId">Select Employer</label>
+          <select id="employerId">
+            <option value="">Loading employers...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="salary">Salary (£)</label>
+          <div style="display:flex;align-items:center;">
+            <span style="padding:10px;background:#eee;border:1px solid #ccc;border-right:none;border-radius:6px 0 0 6px;">£</span>
+            <input type="number" id="salary" required style="flex:1;padding:10px;border:1px solid #ccc;border-left:none;border-radius:0 6px 6px 0;font-size:14px;" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-group">
+            <input type="password" id="password" required />
+            <span class="input-group-text" onclick="togglePassword()">
+              <i class="bi bi-eye" id="toggleIcon"></i>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="input-group">
+            <input type="password" id="confirmPassword" required />
+            <span class="input-group-text" onclick="toggleConfirmPassword()">
+              <i class="bi bi-eye" id="toggleConfirmIcon"></i>
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <button type="submit">Register</button>
+        </div>
+
+        <div class="footer">
+          Already have an account? <a href="login.html">Login here</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JS Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script>
+    // Password visibility toggles
+    function togglePassword() {
+      const input = document.getElementById("password");
+      const icon = document.getElementById("toggleIcon");
+      input.type = input.type === "password" ? "text" : "password";
+      icon.classList.toggle("bi-eye");
+      icon.classList.toggle("bi-eye-slash");
+    }
+    function toggleConfirmPassword() {
+      const input = document.getElementById("confirmPassword");
+      const icon = document.getElementById("toggleConfirmIcon");
+      input.type = input.type === "password" ? "text" : "password";
+      icon.classList.toggle("bi-eye");
+      icon.classList.toggle("bi-eye-slash");
+    }
+
+    // Background particles (same look as other pages)
+    document.addEventListener("DOMContentLoaded", function () {
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: { type: "circle" },
+          opacity: { value: 0.35 },
+          size: { value: 3 },
+          move: { enable: true, speed: 1, direction: "none", out_mode: "bounce" },
+          line_linked: { enable: true, opacity: 0.22, color: "#ffffff" }
+        },
+        interactivity: {
+          events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" } },
+          modes: { grab: { distance: 150, line_linked: { opacity: 0.5 } }, push: { particles_nb: 4 } }
+        },
+        retina_detect: true
+      });
+    });
+
+    // UI toggles based on pension type + load employers for Workplace
+    const pensionTypeEl  = document.getElementById("pensionType");
+    const rateGroup      = document.getElementById("pensionRateGroup");
+    const employerGroup  = document.getElementById("employerGroup");
+    const employerSelect = document.getElementById("employerId");
+
+    pensionTypeEl.addEventListener("change", async function () {
+      const isPersonal = this.value === "Personal Pension";
+      const isWork     = this.value === "Workplace Pension";
+      rateGroup.style.display = isPersonal ? "block" : "none";
+      employerGroup.style.display = isWork ? "block" : "none";
+
+      if (isWork && employerSelect.options.length <= 1) {
+        try {
+          const res = await fetch("/api/public/employers");
+          const list = await res.json();
+          employerSelect.innerHTML = '<option value="">Select Employer</option>';
+          list.forEach(e => {
+            const opt = document.createElement("option");
+            opt.value = e.id;
+            opt.textContent = `${e.name} (${e.employerRatePercent}%)`;
+            employerSelect.appendChild(opt);
+          });
+        } catch (err) {
+          employerSelect.innerHTML = '<option value="">Error loading employers</option>';
+        }
+      }
+    });
+
+    // Submit handler
+    async function handleRegister(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const confirmEmail = document.getElementById("confirmEmail").value.trim();
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email) || !email.endsWith(".com")) {
+        alert("Please enter a valid email ending with .com");
+        return;
+      }
+      if (email !== confirmEmail) {
+        alert("Email and Confirm Email do not match.");
+        return;
+      }
+
+      // Password validation
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&])[A-Za-z\d@$!%*?#&]{8,}$/;
+      if (!passwordRegex.test(password)) {
+        alert("Password must be at least 8 characters long and include uppercase, lowercase, number, and symbol.");
+        return;
+      }
+      if (password !== confirmPassword) {
+        alert("Password and Confirm Password do not match.");
+        return;
+      }
+
+      const pensionType = pensionTypeEl.value;
+      const salary = parseFloat(document.getElementById("salary").value);
+      if (isNaN(salary) || salary <= 0) {
+        alert("Please enter a valid positive salary.");
+        return;
+      }
+
+      let personalRate = null;
+      let employerId = null;
+
+      if (pensionType === "Personal Pension") {
+        const raw = document.getElementById("personalPensionRate").value;
+        const n = parseFloat(raw);
+        if (!raw || isNaN(n) || n <= 0 || n > 100) {
+          alert("Please enter a valid Personal Pension contribution (1–100%).");
+          return;
+        }
+        personalRate = n;
+      } else if (pensionType === "Workplace Pension") {
+        employerId = employerSelect.value;
+        if (!employerId) {
+          alert("Please select your employer for Workplace Pension.");
+          return;
+        }
+      } else {
+        alert("Please select a valid Pension Scheme Type.");
+        return;
+      }
+
+      const data = {
+        fullName: document.getElementById("fullName").value,
+        email: email,
+        workStartDate: document.getElementById("startDate").value,
+        retirementDate: document.getElementById("retirementDate").value,
+        pensionSchemeType: pensionType,
+        password: password,
+        salary: salary,
+        personalPensionRate: personalRate,
+        employerId: employerId
+      };
+
+      try {
+        const response = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        let msg = "";
+        try {
+          const json = await response.clone().json();
+          msg = json.message || JSON.stringify(json);
+        } catch { msg = await response.text(); }
+
+        alert(msg);
+        if (response.ok) window.location.href = "login.html";
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+  </script>
+</body>
+</html>

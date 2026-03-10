@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Similar User Profiles — Pension Tool</title>
+
+  <!-- Bootstrap / Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    :root{
+      --brand:#003366;
+      --grad-1:#a1c4fd; /* light blue */
+      --grad-2:#c2e9fb; /* sky */
+    }
+    html, body { height: 100%; }
+    body {
+      background: radial-gradient(1200px 600px at 10% 0%, var(--grad-2), transparent 60%),
+                  linear-gradient(135deg, var(--grad-1), var(--grad-2));
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Navbar bigger + icons */
+    .navbar {
+      padding-top: 1rem !important;
+      padding-bottom: 1rem !important;
+      font-size: 1.1rem;
+    }
+    .navbar .navbar-brand {
+      font-size: 1.3rem;
+    }
+    .navbar .brand-subtle {
+      margin-left:.5rem;
+      opacity:.85;
+      font-size:.95rem;
+      color: #e6f0ff; /* soft light-blue */
+    }
+    .navbar .btn {
+      padding: 0.55rem 1.1rem;
+      font-size: 1rem;
+    }
+    .navbar i {
+      font-size: 1.6rem !important;
+      vertical-align: middle;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .navbar i:hover {
+      transform: scale(1.15);
+      color: #ffd966; /* gold-ish hover */
+    }
+
+    /* Cards */
+    .card { border: 0; border-radius: 1rem; box-shadow: 0 12px 30px rgba(0,0,0,.08); }
+    .card-header { border: 0; background: transparent; }
+
+    /* Page chrome */
+    .page-wrap { padding: 24px 12px 64px; }
+    .hero {
+      background: #ffffffcc;
+      backdrop-filter: blur(4px);
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    }
+
+    /* Table polish */
+    table thead th { font-weight: 600; }
+    .table> :not(caption)>*>* { border-bottom-color: rgba(0,0,0,.06); }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #e9f2ff; color: #2b6cb0; font-weight: 700;
+      margin-right: .5rem;
+    }
+    .spinner { display: none; }
+    .empty { display: none; }
+
+    /* Sticky actions row */
+    .toolbar-sticky {
+      position: sticky; top: -1px; z-index: 2; background: #fff; padding: .75rem 1rem;
+      border-radius: .75rem; box-shadow: 0 4px 14px rgba(0,0,0,.04);
+    }
+
+    .shadow-soft { box-shadow: 0 10px 24px rgba(0,0,0,.06); }
+    .btn-gradient {
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      border: none; color: #fff;
+    }
+    .btn-gradient:hover { filter: brightness(1.05); }
+  </style>
+</head>
+<body>
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-dark shadow-sm" style="background:var(--brand)">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-people-fill"></i>
+        <a class="navbar-brand" href="#">Similar User Profiles</a>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" href="profile.html"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrap container">
+
+    <!-- Hero / Intro -->
+    <div class="hero p-4 p-md-5 mb-4">
+      <div class="d-md-flex align-items-center justify-content-between">
+        <div class="mb-3 mb-md-0">
+          <h1 class="h3 mb-1">Find people like you</h1>
+          <p class="text-muted mb-0">Compare salary, contributions and savings to learn how peers save for retirement.</p>
+        </div>
+        <div class="text-md-end">
+          <div class="small text-muted">Data is anonymised &amp; private</div>
+          <div class="small text-muted">Updated <span id="lastUpdated">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="card mb-4">
+      <div class="card-header pb-0">
+        <div class="d-flex align-items-center justify-content-between">
+          <h2 class="h5 mb-0">Search controls</h2>
+          <div class="text-muted small">Tune k &amp; sort order</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="controls" class="row gy-3 gx-3 align-items-end">
+          <div class="col-12 col-md-3">
+            <label for="kInput" class="form-label">How many matches</label>
+            <input type="number" id="kInput" class="form-control" min="1" value="5"/>
+          </div>
+          <div class="col-12 col-md-3">
+            <label for="sortBy" class="form-label">Sort by</label>
+            <select id="sortBy" class="form-select">
+              <option value="salary">Salary</option>
+              <option value="savings">Total Savings</option>
+              <option value="contribution">Monthly Contribution</option>
+            </select>
+          </div>
+          <div class="col-12 col-md">
+            <label class="form-label">Quick filters</label>
+            <div class="d-flex flex-wrap gap-2">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="filterWorkplace">
+                <label class="form-check-label" for="filterWorkplace">Workplace pension</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="filterPersonal">
+                <label class="form-check-label" for="filterPersonal">Personal pension</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" id="filterNearRetirement">
+                <label class="form-check-label" for="filterNearRetirement">&lt; 5 yrs to retire</label>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-3 text-md-end d-grid d-md-flex gap-2">
+            <button id="loadBtn" type="submit" class="btn btn-gradient"><i class="bi bi-search"></i> Find Similar Users</button>
+            <button id="resetBtn" type="button" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+            <div class="spinner-border spinner" id="spinner" role="status" aria-hidden="true"></div>
+          </div>
+          <div class="col-12">
+            <span id="statusText" class="text-muted small"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+      <div class="card-body">
+        <div class="toolbar-sticky mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="text-muted"><i class="bi bi-table"></i> Results</span>
+            <span class="badge text-bg-primary" id="resultCount">0</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" id="exportBtn" class="btn btn-outline-primary btn-sm"><i class="bi bi-filetype-pdf"></i> Export PDF</button>
+            <button type="button" id="densityBtn" class="btn btn-outline-secondary btn-sm" data-bs-toggle="button" aria-pressed="false"><i class="bi bi-aspect-ratio"></i> Compact rows</button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle table-hover" id="resultsTable">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th class="text-end">Salary (£)</th>
+                <th class="text-end">Monthly Contribution (£)</th>
+                <th class="text-end">Total Savings (£)</th>
+                <th>Retirement Date</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty text-center text-muted py-5">
+          <div class="display-6 mb-2">🧭</div>
+          <p class="mb-0">No similar users found. Try increasing <strong>k</strong> or relaxing filters.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- User quick view modal -->
+    <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-person-badge me-1"></i> User Preview</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="userPreview">Select a user to preview…</div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toasts -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080">
+      <div id="appToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body" id="toastBody">Action completed.</div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- jsPDF + AutoTable for PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    // --- Helpers
+    const toast = new bootstrap.Toast(document.getElementById('appToast'));
+    const toastBody = document.getElementById('toastBody');
+    function showToast(msg){ toastBody.textContent = msg; toast.show(); }
+
+    // Compact density toggle
+    document.getElementById('densityBtn').addEventListener('click', () => {
+      document.getElementById('resultsTable').classList.toggle('table-sm');
+    });
+
+    // Reset controls
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('kInput').value = 5;
+      document.getElementById('sortBy').value = 'salary';
+      document.getElementById('filterWorkplace').checked = false;
+      document.getElementById('filterPersonal').checked = false;
+      document.getElementById('filterNearRetirement').checked = false;
+      showToast('Filters reset');
+    });
+
+    // Update last updated timestamp
+    (function(){
+      const d = new Date();
+      document.getElementById('lastUpdated').textContent = d.toLocaleString();
+    })();
+
+    // Row action: preview modal
+    document.addEventListener('click', (e)=>{
+      const btn = e.target.closest('[data-user-preview]');
+      if(!btn) return;
+      const payload = btn.getAttribute('data-user-preview');
+      try{
+        const u = JSON.parse(payload);
+        document.getElementById('userPreview').innerHTML = `
+          <div class="d-flex align-items-center mb-2">
+            <span class="avatar me-2">${(u.fullName||'?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase()}</span>
+            <strong>${u.fullName||'-'}</strong>
+          </div>
+          <div class="small text-muted">${u.email||'-'}</div>
+          <hr/>
+          <div><b>Salary:</b> £${Number(u.salary||0).toLocaleString('en-GB')}</div>
+          <div><b>Monthly Contribution:</b> £${Number(u.monthlyContribution||0).toLocaleString('en-GB')}</div>
+          <div><b>Total Savings:</b> £${Number(u.projectedSavingsAtRetirement||0).toLocaleString('en-GB')}</div>
+          <div><b>Retirement Date:</b> ${u.retirementDate||'-'}</div>
+        `;
+      }catch{ document.getElementById('userPreview').textContent = payload || 'No details'; }
+      const modal = new bootstrap.Modal(document.getElementById('userModal'));
+      modal.show();
+    });
+
+    // PDF Export
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const { jsPDF } = window.jspdf || {};
+      if (!jsPDF) { showToast('PDF library not loaded'); return; }
+
+      const bodyRows = Array.from(document.querySelectorAll('#resultsBody tr')).map(tr => {
+        const tds = tr.querySelectorAll('td');
+        return [
+          (tds[0]?.innerText || '').trim(),
+          (tds[1]?.innerText || '').trim(),
+          (tds[2]?.innerText || '').trim(),
+          (tds[3]?.innerText || '').trim(),
+          (tds[4]?.innerText || '').trim(),
+          (tds[5]?.innerText || '').trim(),
+        ];
+      });
+
+      if (!bodyRows.length) { showToast('Nothing to export yet'); return; }
+
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'A4' });
+      doc.setFontSize(14);
+      doc.text('Similar User Profiles', 40, 40);
+      doc.setFontSize(10);
+      doc.text(`Generated: ${new Date().toLocaleString()}`, 40, 58);
+
+      doc.autoTable({
+        head: [[
+          'Name','Email','Salary (£)','Monthly Contribution (£)','Total Savings (£)','Retirement Date'
+        ]],
+        body: bodyRows,
+        startY: 70,
+        theme: 'grid',
+        styles: { fontSize: 9, cellPadding: 6 },
+        headStyles: { fillColor: [0, 51, 102], textColor: 255, fontStyle: 'bold' },
+        columnStyles: { 2:{halign:'right'}, 3:{halign:'right'}, 4:{halign:'right'}, 5:{cellWidth:120} },
+        didDrawPage: () => {
+          const page = doc.internal.getNumberOfPages();
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const pageHeight = doc.internal.pageSize.getHeight();
+          doc.setFontSize(9);
+          doc.text(`Page ${page}`, pageWidth - 60, pageHeight - 20);
+        }
+      });
+
+      doc.save('similar-users.pdf');
+      showToast('PDF downloaded');
+    });
+  </script>
+  <script src="/scripts/similarUsers.js"></script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Pension Advisor — Chat</title>
+
+  <!-- Bootstrap / Icons / Animate -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet"/>
+
+  <!-- Markdown + Sanitizer -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+  <style>
+    html,body{
+      height:100%;
+      margin:0;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298); /* deep-blue gradient */
+      color:#fff;
+      overflow-x:hidden;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .navbar {
+      background:#0a2b57;
+      padding:25px 40px;
+      position:relative;
+      z-index:2;
+      box-shadow:0 4px 16px rgba(0,0,0,0.3);
+    }
+    .navbar .navbar-brand { font-weight:700; color:#fff!important; }
+    .navbar .btn { font-size:0.9rem; }
+
+    .page-wrap{ min-height:100%; display:flex; flex-direction:column; position:relative; z-index:1; }
+
+    .chat-card{
+      border:0; border-radius:1rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,.20);
+      background:#fff;
+      color:#212529;
+    }
+
+    /* Chat Area */
+    #chatArea{
+      height:62vh; min-height:380px;
+      overflow:auto; background:#f8fafc;
+      border-radius:.75rem; border:1px solid #e9eef5;
+      padding:1rem;
+    }
+    .msg{ display:flex; gap:.75rem; margin-bottom:.85rem; }
+    .msg .avatar{
+      flex:0 0 40px; width:40px; height:40px; border-radius:50%;
+      display:grid; place-items:center; color:#fff; font-weight:700;
+    }
+    .msg.user .avatar{ background:#20c997; }
+    .msg.ai   .avatar{ background:#0d6efd; }
+
+    .bubble{
+      background:#fff; border:1px solid #e9eef5;
+      padding:.75rem .9rem; border-radius:.75rem;
+      max-width:100%; word-break:break-word;
+    }
+    .msg.ai .bubble{ background:#eef5ff; border-color:#dbe8ff; }
+    .bubble small.time{ color:#6b7280; display:block; margin-top:.35rem; }
+
+    .chat-input{
+      position:sticky; bottom:0; left:0; right:0;
+      background:#fff; border:1px solid #e9eef5; border-radius:.75rem;
+      padding:.6rem;
+    }
+    #prompt{ resize:vertical; min-height:72px; max-height:240px; }
+
+    .chip{ border-radius:999px; }
+    .chip i{ margin-right:.25rem; }
+
+    .copy-btn{ border:0; background:transparent; color:#6b7280; }
+    .copy-btn:hover{ color:#111827; }
+  </style>
+</head>
+<body>
+<div id="particles-js"></div>
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <span class="navbar-brand d-flex align-items-center gap-2">
+        <i class="bi bi-robot fs-4"></i> AI Pension Advisor
+      </span>
+      <div class="ms-auto d-flex gap-2">
+        <a class="btn btn-outline-light btn-sm" href="profile.html">
+          <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="flex-grow-1 py-4">
+    <div class="container">
+
+      <!-- INTRO BLURB -->
+      <div class="row justify-content-center mb-3">
+        <div class="col-lg-10">
+          <div class="alert alert-info shadow-sm text-dark">
+            <div class="d-flex align-items-start">
+              <i class="bi bi-info-circle-fill me-2"></i>
+              <div>
+                Tell me your salary and pension type (workplace or personal). I’ll estimate sensible monthly & yearly contributions in £ using UK-style assumptions.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT CARD -->
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <div class="card chat-card p-3 p-md-4">
+
+            <!-- Quick prompts -->
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button class="btn btn-outline-primary btn-sm chip"
+                      onclick="usePrompt('Salary £40,000, workplace pension — how much should I contribute monthly and yearly?')">
+                <i class="bi bi-lightning-charge"></i> £40k Workplace
+              </button>
+              <button class="btn btn-outline-primary btn-sm chip"
+                      onclick="usePrompt('Income £32,000, personal pension — recommend a monthly contribution (10–15%) with numbers.')">
+                <i class="bi bi-lightning-charge"></i> £32k Personal
+              </button>
+              <button class="btn btn-outline-primary btn-sm chip"
+                      onclick="usePrompt('Salary £55,000, workplace pension — show 5% employee + employer match and totals.')">
+                <i class="bi bi-lightning-charge"></i> £55k Workplace
+              </button>
+              <button class="btn btn-outline-primary btn-sm chip"
+                      onclick="usePrompt('Self-employed, income £28,500 — suggest a contribution range per month and per year.')">
+                <i class="bi bi-briefcase"></i> Self-employed
+              </button>
+            </div>
+
+            <!-- Chat area -->
+            <div id="chatArea">
+              <div class="msg ai">
+                <div class="avatar">AI</div>
+                <div class="bubble">
+                  Welcome! Share your salary and whether it’s a <strong>workplace</strong> or <strong>personal</strong> pension.
+                  I’ll reply with clear numbers and a short explanation.
+                  <small class="time">Now</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Input -->
+            <div class="chat-input mt-3">
+              <div class="d-flex gap-2 align-items-start">
+                <textarea id="prompt"
+                          class="form-control"
+                          placeholder="Type a question… (Enter to send, Shift+Enter for a new line)"></textarea>
+                <button id="sendBtn" class="btn btn-primary px-3" onclick="sendMessage()">
+                  <span class="d-inline-flex align-items-center gap-1">
+                    <i class="bi bi-send"></i><span>Send</span>
+                  </span>
+                </button>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-2 px-1">
+                <small class="text-muted">
+                  Tip: <kbd>Enter</kbd> to send, <kbd>Shift</kbd>+<kbd>Enter</kbd> for a new line.
+                </small>
+                <small id="status" class="text-muted"></small>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Particles.js -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    particlesJS("particles-js", {
+      particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: "#ffffff" },
+        shape: { type: "circle" },
+        opacity: { value: 0.35 },
+        size: { value: 3 },
+        move: { enable: true, speed: 1, direction: "none", out_mode: "bounce" },
+        line_linked: { enable: true, opacity: 0.22, color: "#ffffff" }
+      },
+      interactivity: {
+        events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" } },
+        modes: { grab: { distance: 150, line_linked: { opacity: 0.5 } }, push: { particles_nb: 4 } }
+      },
+      retina_detect: true
+    });
+  });
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // --- Auth check ---
+  (function ensureAuth() {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("Please login first.");
+      window.location.href = "login.html";
+    }
+  })();
+
+  // --- Elements ---
+  const chatArea = document.getElementById('chatArea');
+  const promptEl = document.getElementById('prompt');
+  const sendBtn  = document.getElementById('sendBtn');
+  const statusEl = document.getElementById('status');
+
+  function usePrompt(text){ promptEl.value = text; promptEl.focus(); }
+
+  function timestamp() {
+    const d = new Date();
+    return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function addMessage(role, textRaw) {
+    const msg = document.createElement('div');
+    msg.className = `msg ${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? 'U' : 'AI';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (role === 'ai') {
+      const html = DOMPurify.sanitize(marked.parse(textRaw || ''));
+      bubble.innerHTML = html;
+    } else {
+      bubble.textContent = textRaw || '';
+    }
+
+    const footer = document.createElement('div');
+    footer.className = 'd-flex justify-content-between align-items-center mt-1';
+
+    const time = document.createElement('small');
+    time.className = 'time';
+    time.textContent = timestamp();
+    footer.appendChild(time);
+
+    if (role === 'ai') {
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'copy-btn';
+      copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> Copy';
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(textRaw || '');
+        copyBtn.innerHTML = '<i class="bi bi-clipboard-check"></i> Copied';
+        setTimeout(() => copyBtn.innerHTML = '<i class="bi bi-clipboard"></i> Copy', 1200);
+      };
+      footer.appendChild(copyBtn);
+    }
+
+    bubble.appendChild(footer);
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    chatArea.appendChild(msg);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function setLoading(loading){
+    sendBtn.disabled = loading;
+    statusEl.textContent = loading ? "Thinking…" : "";
+    sendBtn.innerHTML = loading
+      ? '<span class="d-inline-flex align-items-center gap-2"><span class="spinner-border spinner-border-sm"></span> Sending</span>'
+      : '<span class="d-inline-flex align-items-center gap-1"><i class="bi bi-send"></i><span>Send</span></span>';
+  }
+
+  promptEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  async function sendMessage(){
+    const message = (promptEl.value || '').trim();
+    if(!message) return;
+
+    const token = localStorage.getItem('token');
+    if(!token){
+      alert("Please login first.");
+      window.location.href = "login.html";
+      return;
+    }
+
+    addMessage('user', message);
+    promptEl.value = "";
+    setLoading(true);
+
+    try{
+      const res = await fetch('/api/chat/ask', {
+        method: 'POST',
+        headers: {
+          'Content-Type':'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ message })
+      });
+
+      const text = await res.text();
+      if(!res.ok){
+        addMessage('ai', `Sorry, I couldn’t process that.\n\n${res.status} ${res.statusText}\n\n${text || ''}`);
+      }else{
+        addMessage('ai', text);
+      }
+    }catch(err){
+      addMessage('ai', 'Network error. Please try again.');
+    }finally{
+      setLoading(false);
+    }
+  }
+</script>
+</body>
+</html>

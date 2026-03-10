@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>User Dashboard - Pension Tool</title>
+
+  <!-- Bootstrap & Animate.css -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    html, body {
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #1e3c72, #2a5298); /* deep blue gradient */
+      color: #fff;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 1;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: #0a2b57;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .dashboard-heading {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #e2e5eb;
+      text-align: center;
+      text-shadow:
+        0 0 4px rgba(0, 81, 255, 0.6),
+        0 0 12px rgba(0, 81, 255, 0.4),
+        0 0 18px rgba(0, 81, 255, 0.2);
+      margin: 40px 0 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      margin-bottom: 30px;
+      color: #212529;
+    }
+
+    .card h2 {
+      color: #0061ff;
+      margin-bottom: 20px;
+    }
+
+    .info p {
+      font-size: 1.1rem;
+      margin: 10px 0;
+      animation: fadeInUp 0.7s ease forwards;
+      opacity: 0;
+    }
+
+    .info span {
+      font-weight: 600;
+    }
+
+    .links a {
+      text-decoration: none;
+      color: #0061ff;
+      font-weight: 500;
+      font-size: 1.05rem;
+      display: block;
+      margin: 10px 0;
+    }
+
+    .links a:hover {
+      color: #0041cc;
+      text-decoration: underline;
+    }
+
+    #statusLine {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.2rem;
+      }
+      header button {
+        padding: 8px 14px;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="particles-js"></div>
+
+  <div class="main-content">
+    <header>
+      <h1>Welcome, <span id="userName">User</span></h1>
+      <button class="btn btn-danger rounded-pill px-4 py-2 fw-semibold" onclick="logout()">
+        <i class="bi bi-box-arrow-right me-2"></i> Logout
+      </button>
+    </header>
+
+    <div class="container text-center animate__animated animate__fadeInDown animate__pulse">
+      <h2 class="dashboard-heading">Your Pension Dashboard</h2>
+    </div>
+
+    <div class="container">
+      <!-- Profile Card -->
+      <div class="card animate__animated animate__fadeInLeft">
+        <h2>Your Details</h2>
+        <div class="info">
+          <p><span>Full Name:</span> <span id="userNameDetails">-</span></p>
+          <p><span>Email:</span> <span id="userEmail">-</span></p>
+          <p><span>Work Start Date:</span> <span id="userStart">-</span></p>
+          <p><span>Retirement Date:</span> <span id="userRetire">-</span></p>
+          <p><span>Pension Scheme:</span> <span id="userScheme">-</span></p>
+          <p><span>Salary (£):</span> <span id="userSalary">-</span></p>
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div class="card links animate__animated animate__fadeInRight">
+        <h2>Manage Your Pension</h2>
+        <a href="update-details.html">🔄 Update Personal Details</a>
+        <a href="statements.html">📄 View Pension Statements</a>
+        <a href="salary-history.html">📊 Salary History</a>
+        <a href="contribution-history.html">💷 View Contribution History</a>
+        <a href="calculator.html">🧮 Pension Calculator</a>
+        <a href="similarUsers.html">🧑‍🤝‍🧑 See matching user profiles</a>
+        <a href="ai-chat.html" class="btn btn-outline-primary mt-3">Open AI Chat</a>
+      </div>
+
+      <!-- Request + Status -->
+      <div class="card animate__animated animate__fadeInUp">
+        <h2>Request Contribution</h2>
+        <div id="contributionOptions">
+          <p>Your Pension Scheme: <strong id="userSchemeTypeDisplay">-</strong></p>
+
+          <div id="personalContribution" style="display: none;">
+            <label for="contributionAmount">Enter Contribution Rate (% of monthly salary):</label>
+            <input type="number" id="contributionAmount" class="form-control mb-3" placeholder="e.g. 5" min="1" max="100" />
+          </div>
+
+          <button class="btn btn-success" onclick="requestContribution()">Request Contribution</button>
+
+          <p id="statusLine">Status: <span id="contributionStatus">Checking...</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.particlesJS) return;
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: { type: "circle" },
+          opacity: { value: 0.35 },
+          size: { value: 3 },
+          move: { enable: true, speed: 1, direction: "none", out_mode: "bounce" },
+          line_linked: { enable: true, opacity: 0.22, color: "#ffffff" }
+        },
+        interactivity: {
+          events: {
+            onhover: { enable: true, mode: "grab" },
+            onclick: { enable: true, mode: "push" }
+          },
+          modes: {
+            grab: { distance: 150, line_linked: { opacity: 0.5 } },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+    });
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    }
+  </script>
+  <script src="scripts/profile.js"></script>
+</body>
+</html>

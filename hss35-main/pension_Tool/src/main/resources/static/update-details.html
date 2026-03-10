@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Update Your Details - Pension Tool</title>
+
+  <!-- Bootstrap & Animate.css -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: auto;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #1e3c72, #2a5298); /* deep-blue gradient */
+      color: #fff;
+    }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* --- Updated header styling --- */
+    header {
+      background: #0a2b57;
+      color: white;
+      padding: 25px 40px;  /* taller header */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-size: 1.75rem; /* larger text */
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 1;
+      padding: 40px 15px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      margin-top: 40px;
+      animation: fadeIn 1s ease-in-out;
+      color: #212529;
+    }
+
+    h2 {
+      text-align: center;
+      color: #0061ff;
+      margin-bottom: 30px;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(0, 97, 255, 0.3);
+    }
+
+    label {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .form-control, .form-select {
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .salary-group {
+      display: flex;
+      align-items: center;
+    }
+    .salary-group span {
+      background-color: #eee;
+      padding: 10px 14px;
+      border: 1px solid #ccc;
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+    }
+    .salary-group input {
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .btn-success {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      transition: background-color 0.3s ease;
+    }
+    .btn-success:hover { background-color: #218838; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Particles background -->
+  <div id="particles-js"></div>
+
+  <!-- Header with Back -->
+  <header>
+    <h1>Update Your Details</h1>
+    <a href="profile.html" class="btn btn-outline-light btn-sm">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+  </header>
+
+  <!-- Main Foreground Content -->
+  <div class="main-content container">
+    <div class="card animate__animated animate__fadeInUp">
+      <h2 class="animate__animated animate__fadeInDown">Update Your Details</h2>
+
+      <form id="updateForm" class="row g-4">
+        <!-- Full name / Email -->
+        <div class="col-md-6">
+          <label for="fullName" class="form-label">Full Name</label>
+          <input type="text" id="fullName" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label for="email" class="form-label">Email</label>
+          <input type="email" id="email" class="form-control" disabled />
+        </div>
+
+        <!-- Dates -->
+        <div class="col-md-6">
+          <label for="startDate" class="form-label">Work Start Date</label>
+          <input type="date" id="startDate" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label for="retirementDate" class="form-label">Retirement Date</label>
+          <input type="date" id="retirementDate" class="form-control" required />
+        </div>
+
+        <!-- Pension type -->
+        <div class="col-md-6">
+          <label for="pensionType" class="form-label">Pension Scheme Type</label>
+          <select id="pensionType" class="form-select" required>
+            <option value="">Select Pension Type</option>
+            <option>Workplace Pension</option>
+            <option>Personal Pension</option>
+          </select>
+        </div>
+
+        <!-- Personal Pension rate -->
+        <div class="col-md-6" id="pensionRateGroup" style="display:none;">
+          <label for="personalPensionRate" class="form-label">Personal Pension Contribution (%)</label>
+          <input type="number" id="personalPensionRate" class="form-control" min="1" max="100" placeholder="e.g., 10" />
+          <small class="hint">Used for personal pension deductions each month.</small>
+        </div>
+
+        <!-- Employer picker -->
+        <div class="col-md-6" id="employerGroup" style="display:none;">
+          <label for="employerId" class="form-label">Employer</label>
+          <select id="employerId" class="form-select">
+            <option value="">Select employer</option>
+          </select>
+          <small class="hint">Pick your employer if you are on a Workplace Pension.</small>
+        </div>
+
+        <!-- Salary -->
+        <div class="col-md-6">
+          <label for="salary" class="form-label">Salary (£)</label>
+          <div class="salary-group">
+            <span>£</span>
+            <input type="number" id="salary" class="form-control" min="0" step="0.01" required />
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <div class="col-12">
+          <button type="submit" class="btn btn-success">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Particles -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      particlesJS("particles-js", {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#ffffff" },
+          shape: { type: "circle" },
+          opacity: { value: 0.35 },
+          size: { value: 3 },
+          move: { enable: true, speed: 1, direction: "none", out_mode: "bounce" },
+          line_linked: { enable: true, opacity: 0.22, color: "#ffffff" }
+        },
+        interactivity: {
+          events: { onhover: { enable: true, mode: "grab" }, onclick: { enable: true, mode: "push" } },
+          modes: { grab: { distance: 140, line_linked: { opacity: 0.5 } }, push: { particles_nb: 4 } }
+        },
+        retina_detect: true
+      });
+    });
+  </script>
+
+  <!-- Page logic -->
+  <script src="scripts/update-details.js"></script>
+</body>
+</html>
